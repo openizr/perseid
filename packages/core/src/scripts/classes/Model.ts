@@ -144,14 +144,9 @@ export interface Results<Resource> {
 }
 
 /**
- * Common properties for all data model fields schemas.
+ * Properties shared by all data model fields schemas, except `description`.
  */
-export interface GenericFieldSchema {
-  /**
-   * Field description, used to generate documentation.
-   */
-  description: string;
-
+export interface FieldSchemaProperties {
   /**
    * Whether field is required.
    */
@@ -171,9 +166,28 @@ export interface GenericFieldSchema {
 }
 
 /**
+ * Common properties for all data model fields schemas.
+ * `Documented` controls whether `description` is required (e.g. data models) or optional
+ * (e.g. request payloads validation).
+ */
+export type GenericFieldSchema<Documented extends boolean = true> = FieldSchemaProperties & (
+  Documented extends true ? {
+    /**
+     * Field description, used to generate documentation.
+     */
+    description: string;
+  } : {
+    /**
+     * Field description, used to generate documentation.
+     */
+    description?: string;
+  }
+);
+
+/**
  * Data model string field schema.
  */
-export interface StringSchema extends GenericFieldSchema {
+export type StringSchema<Documented extends boolean = true> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
@@ -212,12 +226,12 @@ export interface StringSchema extends GenericFieldSchema {
    * Field maximum length.
    */
   maxLength: number;
-}
+};
 
 /**
  * Data model number field schema.
  */
-export interface NumberSchema extends GenericFieldSchema {
+export type NumberSchema<Documented extends boolean = true> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
@@ -266,12 +280,12 @@ export interface NumberSchema extends GenericFieldSchema {
    * Value to use as a multiple for user inputs.
    */
   multipleOf?: number;
-}
+};
 
 /**
  * Data model boolean field schema.
  */
-export interface BooleanSchema extends GenericFieldSchema {
+export type BooleanSchema<Documented extends boolean = true> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
@@ -283,12 +297,15 @@ export interface BooleanSchema extends GenericFieldSchema {
    * searching, and filtering in queries.
    */
   isIndexed?: boolean;
-}
+};
 
 /**
  * Data model id field schema.
  */
-export interface IdSchema<DataModel> extends GenericFieldSchema {
+export type IdSchema<
+  DataModel,
+  Documented extends boolean = true,
+> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
@@ -317,12 +334,12 @@ export interface IdSchema<DataModel> extends GenericFieldSchema {
    * Name of the resource type the id refers to. See it as a foreign key.
    */
   relation?: keyof DataModel & string;
-}
+};
 
 /**
  * Data model date field schema.
  */
-export interface DateSchema extends GenericFieldSchema {
+export type DateSchema<Documented extends boolean = true> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
@@ -346,32 +363,35 @@ export interface DateSchema extends GenericFieldSchema {
    * searching, and filtering in queries.
    */
   isUnique?: boolean;
-}
+};
 
 /**
  * Data model binary field schema.
  */
-export interface BinarySchema extends GenericFieldSchema {
+export type BinarySchema<Documented extends boolean = true> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
   type: 'binary';
-}
+};
 
 /**
  * Data model null field schema.
  */
-export interface NullSchema extends GenericFieldSchema {
+export type NullSchema<Documented extends boolean = true> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
   type: 'null';
-}
+};
 
 /**
  * Data model object field schema.
  */
-export interface ObjectSchema<DataModel> extends GenericFieldSchema {
+export type ObjectSchema<
+  DataModel,
+  Documented extends boolean = true,
+> = GenericFieldSchema<Documented> & {
   /**
    * Data type.
    */
@@ -380,13 +400,13 @@ export interface ObjectSchema<DataModel> extends GenericFieldSchema {
   /**
    * Sub-fields data model.
    */
-  fields: Record<string, FieldSchema<DataModel>>;
-}
+  fields: Record<string, FieldSchema<DataModel, Documented>>;
+};
 
 /**
  * Data model array field schema.
  */
-export interface ArraySchema<DataModel> extends Omit<GenericFieldSchema, 'description'> {
+export type ArraySchema<DataModel, Documented extends boolean = true> = FieldSchemaProperties & {
   /**
    * Data type.
    */
@@ -405,27 +425,27 @@ export interface ArraySchema<DataModel> extends Omit<GenericFieldSchema, 'descri
   /**
    * Items data model.
    */
-  fields: Exclude<FieldSchema<DataModel>, ArraySchema<DataModel>>;
+  fields: Exclude<FieldSchema<DataModel, Documented>, ArraySchema<DataModel, Documented>>;
 
   /**
    * Whether each array item should be unique.
    */
   uniqueItems?: boolean;
-}
+};
 
 /**
  * Any Data model field schema.
  */
-export type FieldSchema<DataModel> = (
-  NullSchema |
-  DateSchema |
-  NumberSchema |
-  StringSchema |
-  BinarySchema |
-  BooleanSchema |
-  IdSchema<DataModel> |
-  ArraySchema<DataModel> |
-  ObjectSchema<DataModel>
+export type FieldSchema<DataModel, Documented extends boolean = true> = (
+  NullSchema<Documented> |
+  DateSchema<Documented> |
+  NumberSchema<Documented> |
+  StringSchema<Documented> |
+  BinarySchema<Documented> |
+  BooleanSchema<Documented> |
+  IdSchema<DataModel, Documented> |
+  ArraySchema<DataModel, Documented> |
+  ObjectSchema<DataModel, Documented>
 );
 
 /**

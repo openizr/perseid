@@ -155,14 +155,14 @@ export default class Engine<
   private extractRelationsFromPayload<Resource extends keyof DataModel>(
     resource: Resource & string,
     partialPayload: unknown,
-    currentSchema: FieldSchema<DataModel>,
+    currentSchema: FieldSchema<DataModel, false>,
     payload: UpdatePayload<DataModel[Resource]> | CreatePayload<DataModel[Resource]>,
     currentPath: string[] = [],
     relations: Relations<DataModel> = new Map(),
   ): Relations<DataModel> {
     const path = currentPath.join('.');
     const { type } = currentSchema;
-    const { relation } = currentSchema as IdSchema<DataModel>;
+    const { relation } = currentSchema;
 
     if (type === 'array' && Array.isArray(partialPayload)) {
       partialPayload.forEach((value) => {
@@ -520,7 +520,6 @@ export default class Engine<
       resource,
       this.extractRelationsFromPayload(resource, payload, {
         type: 'object',
-        description: '',
         isRequired: true,
         fields: this.model.get(resource).schema.fields,
       }, payload),

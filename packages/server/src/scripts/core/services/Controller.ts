@@ -147,7 +147,7 @@ export interface CustomEndpoint {
     /**
      * Body fields schemas.
      */
-    fields: Record<string, FieldSchema<Record<string, unknown>>>;
+    fields: Record<string, FieldSchema<Record<string, unknown>, false>>;
   };
 
   /**
@@ -168,7 +168,7 @@ export interface CustomEndpoint {
     /**
      * Query fields schemas.
      */
-    fields: Record<string, FieldSchema<Record<string, unknown>>>;
+    fields: Record<string, FieldSchema<Record<string, unknown>, false>>;
   };
 
   /**
@@ -189,7 +189,7 @@ export interface CustomEndpoint {
     /**
      * Headers fields schemas.
      */
-    fields: Record<string, FieldSchema<Record<string, unknown>>>;
+    fields: Record<string, FieldSchema<Record<string, unknown>, false>>;
   };
 
   /**
@@ -210,7 +210,7 @@ export interface CustomEndpoint {
     /**
      * Params fields schemas.
      */
-    fields: Record<string, FieldSchema<Record<string, unknown>>>;
+    fields: Record<string, FieldSchema<Record<string, unknown>, false>>;
   };
 }
 
@@ -398,11 +398,10 @@ export default class Controller<
   /**
    * Common headers to require for all requests. Defaults to 'User-Agent' and 'X-Device-Id' headers.
    */
-  protected readonly COMMON_HEADERS: Record<string, FieldSchema<unknown>> = {
+  protected readonly COMMON_HEADERS: Record<string, FieldSchema<unknown, false>> = {
     'user-agent': {
       type: 'string',
       isRequired: true,
-      description: 'User Agent',
       maxLength: 500,
       errorMessages: {
         type: 'must be a valid user agent',
@@ -412,7 +411,6 @@ export default class Controller<
       type: 'string',
       isRequired: true,
       maxLength: 255,
-      description: 'Device ID',
       errorMessages: {
         type: 'must be a valid device id',
         pattern: 'must be a valid device id',
@@ -545,7 +543,7 @@ export default class Controller<
    * List of Ajv formatters, used to format a perseid data model into its Ajv equivalent.
    */
   protected readonly AJV_FORMATTERS: Record<string, (
-    model: FieldSchema<Record<string, unknown>>,
+    model: FieldSchema<Record<string, unknown>, false>,
     requireAllFields: boolean,
     isRoot?: boolean,
   ) => AjvValidationSchema> = {
@@ -557,7 +555,7 @@ export default class Controller<
           isRequired,
           errorMessages,
           enum: enumerations,
-        } = schema as IdSchema<DataModelType>;
+        } = schema as IdSchema<DataModelType, false>;
         const fieldSchema: AjvValidationSchema = {
           isId: true,
           pattern: (Id.FORMAT === 'SNOWFLAKE')
@@ -579,7 +577,7 @@ export default class Controller<
         return fieldSchema;
       },
       binary(schema, requireAllFields) {
-        const { errorMessages, isRequired } = schema as BinarySchema;
+        const { errorMessages, isRequired } = schema as BinarySchema<false>;
         const fieldSchema: AjvValidationSchema = {
           minLength: 10,
           isBinary: true,
@@ -591,7 +589,7 @@ export default class Controller<
         return fieldSchema;
       },
       boolean(schema, requireAllFields) {
-        const { errorMessages, isRequired } = schema as BooleanSchema;
+        const { errorMessages, isRequired } = schema as BooleanSchema<false>;
         const fieldSchema: AjvValidationSchema = {
           type: isRequired ? 'boolean' : ['boolean', 'null'],
           default: !isRequired && requireAllFields ? null : undefined,
@@ -601,7 +599,7 @@ export default class Controller<
         return fieldSchema;
       },
       date(schema, requireAllFields) {
-        const { enum: enumerations, errorMessages, isRequired } = schema as DateSchema;
+        const { enum: enumerations, errorMessages, isRequired } = schema as DateSchema<false>;
         const fieldSchema: AjvValidationSchema = {
           isDate: true,
           type: isRequired ? 'string' : ['string', 'null'],
@@ -630,7 +628,7 @@ export default class Controller<
           exclusiveMinimum,
           exclusiveMaximum,
           enum: enumerations,
-        } = schema as NumberSchema;
+        } = schema as NumberSchema<false>;
         const fieldSchema: AjvValidationSchema = {
           type: isRequired ? 'number' : ['number', 'null'],
           default: !isRequired && requireAllFields ? null : undefined,
@@ -676,7 +674,7 @@ export default class Controller<
           exclusiveMinimum,
           exclusiveMaximum,
           enum: enumerations,
-        } = schema as NumberSchema;
+        } = schema as NumberSchema<false>;
         const fieldSchema: AjvValidationSchema = {
           type: isRequired ? 'integer' : ['integer', 'null'],
           default: !isRequired && requireAllFields ? null : undefined,
@@ -720,7 +718,7 @@ export default class Controller<
           isRequired,
           errorMessages,
           enum: enumerations,
-        } = schema as StringSchema;
+        } = schema as StringSchema<false>;
         const realMinLength = isRequired ? Math.max(minLength ?? 1, 1) : minLength;
         const fieldSchema: AjvValidationSchema = {
           type: isRequired ? 'string' : ['string', 'null'],
@@ -752,7 +750,7 @@ export default class Controller<
           fields,
           isRequired,
           errorMessages,
-        } = schema as ObjectSchema<DataModelType>;
+        } = schema as ObjectSchema<DataModelType, false>;
         const requiredFields: string[] = [];
         const requireAllSubfields = requireAllFields || !isRequired;
         const exposedFields = Object.keys(fields).filter((fieldName) => {
@@ -786,7 +784,7 @@ export default class Controller<
           isRequired,
           uniqueItems,
           errorMessages,
-        } = schema as ArraySchema<DataModelType>;
+        } = schema as ArraySchema<DataModelType, false>;
         const fieldSchema: AjvValidationSchema = {
           minItems,
           maxItems,
