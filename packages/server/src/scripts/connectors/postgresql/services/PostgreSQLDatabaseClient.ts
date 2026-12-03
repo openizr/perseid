@@ -1938,9 +1938,11 @@ export default class PostgreSQLDatabaseClient<
         }
         Object.keys(currentSchema.fields).forEach((fieldName) => {
           const fieldSchema = currentSchema.fields[fieldName];
+          // Array items `value` wrapper is a storage detail, absent from paths used elsewhere.
+          const isItemWrapper = table !== resource && currentPath.scoped.length === 0 && fieldName === 'value';
           generateMetadata(table, fieldSchema, {
             scoped: currentPath.scoped.concat([fieldName]),
-            full: currentPath.full.concat([fieldName]),
+            full: isItemWrapper ? currentPath.full : currentPath.full.concat([fieldName]),
           }, arrayPath, !isRequired);
         });
       } else {
